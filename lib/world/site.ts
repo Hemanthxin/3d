@@ -78,7 +78,7 @@ function satellite(lat: number, lng: number, z: number, grid: number) {
   return { cv, g, tex, size, ox: (fx - (cx - half) - grid / 2) * tile, oz: (fy - (cy - half) - grid / 2) * tile, done: Promise.all(jobs).then(() => { tex.needsUpdate = true; }) };
 }
 
-function signTexture() {
+export function signTexture() {
   const c = document.createElement('canvas'); c.width = 2048; c.height = 230;
   const g = c.getContext('2d')!;
   g.fillStyle = '#12302a'; g.fillRect(0, 0, 2048, 230);
@@ -92,7 +92,7 @@ function signTexture() {
 const glowTex = (() => { let t: THREE.CanvasTexture | null = null; return () => { if (t) return t; const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d')!, r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.25, 'rgba(255,255,255,.5)'); r.addColorStop(0.6, 'rgba(255,255,255,.12)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); t = new THREE.CanvasTexture(c); return t; }; })();
 
 /* LED street light: tapered pole, curved arm reaching toward −z·local x. */
-function lampGeo() {
+export function lampGeo() {
   const strip = (g: THREE.BufferGeometry) => { const q = g.toNonIndexed(); q.deleteAttribute('uv'); return q; };
   const arm = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(0, 6.2, 0), new THREE.Vector3(0.08, 7, 0), new THREE.Vector3(0.6, 7.45, 0), new THREE.Vector3(1.5, 7.55, 0)]), 10, 0.045, 7);
   return {
