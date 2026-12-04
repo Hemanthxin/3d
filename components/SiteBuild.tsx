@@ -39,6 +39,7 @@ export default function SiteBuild() {
     let visible = false;
     let raf = 0;
     let P = 0;
+    let prev = 0;
     let active = -1;
     const mouse = { x: 0, y: 0, sx: 0, sy: 0 };
 
@@ -54,7 +55,9 @@ export default function SiteBuild() {
       raf = requestAnimationFrame(loop);
       if (!visible) return;
       const target = pinProgress(sec);
-      P += (target - P) * (reduced ? 1 : 0.075);
+      const dt = Math.min(0.1, (time - prev) / 1000);
+      prev = time;
+      P += (target - P) * (reduced ? 1 : 1 - Math.exp(-dt * 4.2)); // same glide on 60 and 120 Hz screens
       if (Math.abs(target - P) < 0.00005) P = target;
 
       let ch = 0;

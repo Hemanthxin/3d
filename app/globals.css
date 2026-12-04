@@ -2677,3 +2677,4 @@ html.menu-open { overflow: hidden; }
 .build__rail li { color: rgba(253, 250, 243, 0.62); }
 .build[data-ch='0'] .build__rail li[data-i='0'], .build[data-ch='1'] .build__rail li[data-i='1'], .build[data-ch='2'] .build__rail li[data-i='2'], .build[data-ch='3'] .build__rail li[data-i='3'],
 .build[data-ch='4'] .build__rail li[data-i='4'], .build[data-ch='5'] .build__rail li[data-i='5'], .build[data-ch='6'] .build__rail li[data-i='6'], .build[data-ch='7'] .build__rail li[data-i='7'] { color: #fff; }
+.build .build__head .eyebrow { text-shadow: 0 1px 14px rgba(10, 26, 22, 0.75), 0 0 2px rgba(10, 26, 22, 0.5); }

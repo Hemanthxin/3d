@@ -69,6 +69,13 @@ export const railGeo = (bars = 24) => {
   for (let i = 0; i <= bars; i++) { const w = i % 6 ? 0.011 : 0.026; b.push({ a: [i / bars, 0, 0.5], b: [i / bars, 1, 0.5], oa: [-w, 0, -w], ob: [w, -0.05, w] }); }
   return anchored(b);
 };
+/** Steel reinforcement sticking out of a column before the next pour. */
+export const rebarGeo = () => {
+  const b: Parameters<typeof anchored>[0] = [], w = 0.013;
+  for (const x of [0, 1]) for (const z of [0, 1]) b.push({ a: [x, 0, z], b: [x, 1, z], oa: [-w, 0, -w], ob: [w, 0, w] });
+  for (const y of [0.35, 0.6, 0.85]) { for (const z of [0, 1]) b.push({ a: [0, y, z], b: [1, y, z], oa: [0, -w, -w], ob: [0, w, w] }); for (const x of [0, 1]) b.push({ a: [x, y, 0], b: [x, y, 1], oa: [-w, -w, 0], ob: [w, w, 0] }); }
+  return anchored(b);
+};
 export const scaffoldGeo = () => {
   const b: Parameters<typeof anchored>[0] = [], w = 0.035;
   for (const x of [0, 0.25, 0.5, 0.75, 1]) for (const z of [0, 1]) b.push({ a: [x, 0, z], b: [x, 1, z], oa: [-w, 0, -w], ob: [w, 0, w] });
@@ -84,7 +91,7 @@ export const anchorDepth = () => {
   return m;
 };
 
-type BoxOpt = { tile?: number; grime?: number; brick?: boolean; glass?: boolean; flat?: boolean };
+type BoxOpt = { tile?: number; grime?: number; brick?: boolean | 'raw'; glass?: boolean; flat?: boolean };
 /** Adds bevels, world-metre UVs, weathering, (optionally) raw-brick → painted finish, and fake rooms behind glass. */
 export function boxMat(m: THREE.MeshStandardMaterial, { tile = 2, grime = 0, brick = false, glass = false }: BoxOpt = {}) {
   m.onBeforeCompile = (s) => {
@@ -130,7 +137,7 @@ export function boxMat(m: THREE.MeshStandardMaterial, { tile = 2, grime = 0, bri
         diffuseColor.rgb *= 0.95 + 0.1 * bn(q * 0.7 + vRnd * 50.0);
         ${brick ? `float edge = vWave + (vBP.y / 3.2) * 0.04 + (bn(q * 1.4) - 0.5) * 0.02; float pk = smoothstep(edge, edge + 0.012, uPaint);
         vec2 bq = q / vec2(0.46, 0.19); bq.x += 0.5 * mod(floor(bq.y), 2.0); vec2 bf = abs(fract(bq) - 0.5); float mortar = max(smoothstep(0.455, 0.48, bf.x), smoothstep(0.40, 0.46, bf.y)), hb = bh(floor(bq) + floor(vRnd * 99.0));
-        vec3 br = mix(mix(vec3(0.40, 0.13, 0.065), vec3(0.58, 0.22, 0.11), hb), vec3(0.50, 0.46, 0.42), mortar); diffuseColor.rgb = mix(side > 0.5 ? br : vec3(0.48, 0.46, 0.43), diffuseColor.rgb, pk);` : ''} }`);
+        vec3 br = mix(mix(vec3(0.40, 0.13, 0.065), vec3(0.58, 0.22, 0.11), hb), vec3(0.50, 0.46, 0.42), mortar); ${brick === 'raw' ? 'vec3 rw = vec3(0.335, 0.32, 0.295) * (0.82 + 0.36 * bn(q * 1.3 + vRnd * 20.0)) * (1.0 - 0.16 * step(0.965, fract((side > 0.5 ? q.y : vBP.x) / 0.62))); diffuseColor.rgb = mix(rw, diffuseColor.rgb, pk);' : 'diffuseColor.rgb = mix(side > 0.5 ? br : vec3(0.36, 0.345, 0.32), diffuseColor.rgb, pk);'}` : ''} }`);
     if (glass) f = f
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
       { bool sx = abs(vBN.x) > 0.7; vec3 rd = normalize(vBV); vec2 c = sx ? vec2(vBP.z, vBP.y) : vec2(vBP.x, vBP.y); vec3 d = sx ? vec3(rd.z, rd.y, abs(rd.x)) : vec3(rd.x, rd.y, abs(rd.z)); vec2 half2 = vec2((sx ? vBS.z : vBS.x) * 0.5, vBS.y);

@@ -22,7 +22,7 @@ export type Item = {
 };
 export const KEYS = [
   'asphalt', 'mark', 'kerb', 'paver', 'lawn', 'wall', 'trim', 'conc', 'stone', 'wood', 'glass', 'frame', 'tframe', 'rail', 'gate', 'scaf',
-  'metal', 'solar', 'tile', 'soft', 'tank', 'lamp', 'lampHead', 'treeA', 'treeB', 'treeC', 'palmA', 'palmB', 'shrub', 'tuft', 'carA', 'carB',
+  'metal', 'solar', 'tile', 'soft', 'tank', 'lamp', 'lampHead', 'treeA', 'treeB', 'treeC', 'palmA', 'palmB', 'shrub', 'tuft', 'carA', 'carB', 'rebar', 'heap', 'finial', 'pane',
 ] as const;
 export type Key = (typeof KEYS)[number];
 export type Furn = { name: string; x: number; y: number; z: number; ry: number; s: number; level: number };
@@ -109,7 +109,8 @@ export function buildLayout() {
   raw('trim', X0, 8.1, 0, 1.7, 2.3, 16.6, 'roads', 0.3, 'drop', { color: OFFW });
   raw('wood', X0, 7.75, 0, 1.4, 0.36, 16.4, 'roads', 0.32, 'drop');
   raw('conc', X0, 10.4, 0, 2.5, 0.25, 17.4, 'roads', 0.36, 'drop', { color: CLAY });
-  for (const dz of [-2.6, 0, 2.6]) raw('trim', X0, 10.65, dz, 0.9, dz ? 0.8 : 1.3, 1.5, 'roads', 0.4, 'drop', { color: OFFW });
+  [[7.4, 0.5], [5.2, 0.55], [3, 0.6]].forEach(([w, h], i) => { raw('trim', X0, 10.65 + i * 0.6, 0, 1.5 - i * 0.2, h, w, 'roads', 0.38 + i * 0.03, 'drop', { color: OFFW }); raw('conc', X0, 10.65 + i * 0.6 + h, 0, 1.7 - i * 0.2, 0.09, w + 0.25, 'roads', 0.39 + i * 0.03, 'drop', { color: CLAY }); });
+  for (const [z, y, s] of [[0, 12.54, 1.15], [-2.05, 11.9, 0.75], [2.05, 11.9, 0.75], [-9.2, 9.65, 1], [9.2, 9.65, 1]]) raw('finial', X0, y, z, s, s, s, 'roads', 0.4, 'pop');
 
   /* ── street lights ── */
   const lamp = (x: number, z: number, ry: number, k: number, w: number) => {
@@ -191,6 +192,9 @@ export function buildLayout() {
     for (const x of [-W / 2 + 0.2, 0, W / 2 - 0.2])
       for (const z of [b + 0.2, b + D - 3.2, fr - 0.2])
         for (let q = 0; q < floors; q++) if (!(q && z > fr - 1)) put('conc', x, y0 + q * (H + 0.25), z, 0.3, H, 0.3, q ? 'frame2' : 'frame1', 0, 'grow', { color: '#aba498' });
+    for (const x of [-W / 2 + 0.2, 0, W / 2 - 0.2]) for (const z of [b + 0.2, b + D - 3.2, fr - 0.2]) for (let q = 0; q < floors; q++) if (!(q && z > fr - 1)) put('rebar', x, y0 + q * (H + 0.25) - 0.1, z, 0.19, 1.35, 0.19, q ? 'frame1' : 'pad', q ? 0.5 : 0.45, 'grow');
+    if (r() < 0.62) put('heap', m * (w / 2 - 2.2), 0, depth / 2 - 2, 2.4 + r() * 0.9, 0.95 + r() * 0.4, 2 + r() * 0.6, 'pad', 0.1, 'pop', { out: 1, color: pick(['#d9b98c', '#b9b2a8', '#c98a5e']) });
+    if (r() < 0.6) for (let k = 0; k < 3; k++) put('wall', -m * (w / 2 - 1.6 - k * 1.25), 0.05, depth / 2 - 1.6, 1.05, 0.7 + r() * 0.5, 0.95, 'pad', 0.3 + k * 0.1, 'drop', { out: 1 });
     if (r() < 0.6) put('scaf', 0, 0, fr + 1.7, W + 1, floors * 3.4 + 0.8, 1.1, 'frame1', 0.3, 'grow', { out: 1, color: '#8d8478' });
     // ground floor: main block, front room, car-porch under the upper room
     put('wall', 0, y0, b + (D - 3) / 2, W, H, D - 3, 'walls1', 0, 'grow', { color: c });
@@ -272,7 +276,7 @@ export function buildLayout() {
         if (o.door) put('wood', X, y, Z, o.w - 0.1, o.h - 0.05, 0.07, ph, 0.4, 'pop', L);
         else {
           put('frame', X, y + o.y, Z, o.w, o.h, 0.1, ph, 0.35, 'pop', { ...L, color: ALU });
-          put('solar', X, y + o.y, Z, o.w, o.h, 0.02, ph, 0.35, 'pop', { ...L, color: '#6f8890' });
+          put('pane', X, y + o.y, Z, o.w, o.h, 0.02, ph, 0.35, 'pop', L);
           if (shade) put('trim', X + dx * 0.45, y + o.y + o.h + 0.16, Z + dz * 0.45, o.w + 0.7, 0.1, 0.7, ph, 0.4, 'pop', { ...L, color: '#fbf8f1' });
         }
         put('tframe', X + dx * 0.1, y + o.y - (o.door ? 0 : 0.12), Z + dz * 0.1, o.w + 0.24, o.h + (o.door ? 0.12 : 0.24), 0.2, ph, 0.35, 'pop', { ...L, color: '#fbf8f1' });

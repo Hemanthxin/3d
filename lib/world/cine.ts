@@ -47,13 +47,14 @@ void main(){ vec3 c = texture2D(t, vUv).rgb * 4.0;
 const FINAL_FS = `
 precision highp float;
 uniform sampler2D tScene, tAO, tBloom, tDepth; uniform mat4 iproj; uniform vec2 res, sunUv;
-uniform float exposure, bloom, aoK, vign, sat, contrast, grain, time, blurK, focus, dof, rays, aoFade; uniform vec3 shadowTint, lightTint, raysCol;
+uniform float exposure, bloom, aoK, vign, sat, contrast, grain, time, blurK, focus, dof, rays, aoFade; uniform vec3 shadowTint, lightTint, raysCol, mistCol; uniform mat4 camW; uniform float clouds, mist;
 varying vec2 vUv;
 vec3 aces(vec3 v){ v *= 0.6;
   v = mat3(0.59719,0.07600,0.02840, 0.35458,0.90834,0.13383, 0.04823,0.01566,0.83777) * v;
   v = (v * (v + 0.0245786) - 0.000090537) / (v * (0.983729 * v + 0.4329510) + 0.238081);
   return clamp(mat3(1.60475,-0.10208,-0.00327, -0.53108,1.10813,-0.07276, -0.07367,-0.00605,1.07602) * v, 0.0, 1.0); }
 float h12(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h12(i), h12(i + vec2(1, 0)), f.x), mix(h12(i + vec2(0, 1)), h12(i + vec2(1, 1)), f.x), f.y); }
 float dist(vec2 uv){ float d = textureLod(tDepth, uv, 0.0).r; vec4 p = iproj * vec4(vec3(uv, d) * 2.0 - 1.0, 1.0); return -p.z / p.w; }
 vec3 scn(vec2 uv){ vec2 a = texture2D(tAO, uv).rg; float ao = mix(1.0, a.r, aoK * (1.0 - smoothstep(aoFade * 0.4, aoFade, a.g))); vec3 c = min(texture2D(tScene, uv).rgb, vec3(80.0)); float l = max(c.r, max(c.g, c.b)); return c * mix(ao, 1.0, smoothstep(1.2, 3.0, l)); }
 void main(){
@@ -64,6 +65,13 @@ void main(){
   if (dof > 0.01) {
     float z = dist(vUv), coc = clamp(abs(z - focus) / z * dof, 0.0, 1.0) * 0.011;
     if (coc > 0.0011) { vec3 s = col; float w = 1.0; for (int i = 0; i < 18; i++) { float f = sqrt((float(i) + 0.5) / 18.0), a = float(i) * 2.39996 + n * 0.9; vec2 uv = vUv + vec2(cos(a) * res.y / res.x, sin(a)) * f * coc; float zz = dist(uv); float k = zz < z - 1.0 && abs(zz - focus) < 1.6 ? 0.04 : 1.0; s += min(scn(uv), vec3(12.0)) * k; w += k; } col = s / w; }
+  }
+  float d0 = textureLod(tDepth, vUv, 0.0).r;
+  if (d0 < 0.99999 && clouds + mist > 0.001) {
+    vec4 q = iproj * vec4(vec3(vUv, d0) * 2.0 - 1.0, 1.0); vec3 w = (camW * vec4(q.xyz / q.w, 1.0)).xyz; float zd = length(q.xyz / q.w);
+    vec2 cp = w.xz * 0.0052 + vec2(time * 0.016, time * 0.007); float cn = vn(cp) * 0.6 + vn(cp * 2.3 + 7.0) * 0.28 + vn(cp * 5.1) * 0.12;
+    col *= 1.0 - clouds * smoothstep(0.5, 0.68, cn);
+    float mn = 0.65 + 0.7 * vn(w.xz * 0.02 + time * 0.05); col = mix(col, mistCol, clamp(mist * mn * (1.0 - exp(-max(zd - 14.0, 0.0) * 0.011)) * exp(-max(w.y, 0.0) / 6.5), 0.0, 0.8));
   }
   col += texture2D(tBloom, vUv).rgb * bloom;
   if (rays > 0.002) { vec2 d = (sunUv - vUv) / 22.0; vec2 p = vUv + d * n; float s = 0.0, k = 1.0; for (int i = 0; i < 22; i++) { vec2 q = clamp(p, 0.0, 1.0); s += step(0.99999, textureLod(tDepth, q, 0.0).r) * k * smoothstep(0.55, 0.0, length((q - sunUv) * vec2(res.x / res.y, 1.0))); k *= 0.955; p += d; } col += raysCol * s / 22.0 * rays; }
@@ -103,7 +111,7 @@ export class Cine {
     this.final = pass(FINAL_FS, {
       tScene: u(this.rt.texture), tAO: u(this.white), tBloom: u(this.mips[0].texture), tDepth: u(dt), iproj: this.aoM.uniforms.iproj, res: u(new THREE.Vector2()), sunUv: u(new THREE.Vector2(0.5, 2)),
       exposure: u(1), bloom: u(0.12), aoK: u(lite ? 0 : 0.9), vign: u(0.35), sat: u(1.06), contrast: u(0.25), grain: u(0.015), time: u(0), blurK: u(0), focus: u(10), dof: u(0), rays: u(0), aoFade: u(700),
-      shadowTint: u(new THREE.Vector3(0.96, 0.99, 1.06)), lightTint: u(new THREE.Vector3(1.03, 1.0, 0.96)), raysCol: u(new THREE.Color('#ffc890')),
+      shadowTint: u(new THREE.Vector3(0.96, 0.99, 1.06)), lightTint: u(new THREE.Vector3(1.03, 1.0, 0.96)), raysCol: u(new THREE.Color('#ffc890')), mistCol: u(new THREE.Color('#d9a08c')), camW: u(new THREE.Matrix4()), clouds: u(0), mist: u(0),
     });
     this.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.final);
     this.quad.frustumCulled = false; this.sc.add(this.quad);
@@ -122,7 +130,7 @@ export class Cine {
     const r = this.r, ac = r.autoClear;
     r.setRenderTarget(this.rt); r.autoClear = true; r.render(scene, camera);
     r.autoClear = false;
-    this.aoM.uniforms.iproj.value.copy(camera.projectionMatrixInverse);
+    this.aoM.uniforms.iproj.value.copy(camera.projectionMatrixInverse); this.final.uniforms.camW.value.copy(camera.matrixWorld);
     if (!this.lite) {
       this.aoM.uniforms.proj.value.copy(camera.projectionMatrix); this.aoM.uniforms.radius.value = this.aoRadius;
       this.draw(this.aoM, this.ao[0]);

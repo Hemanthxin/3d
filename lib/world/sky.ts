@@ -19,7 +19,7 @@ export class Sky {
         vec3 s(sampler2D t, vec3 d, float rot){ float v = acos(clamp(d.y, -1.0, 1.0)) / 3.14159265 / 0.5625; vec3 c = textureLod(t, vec2(fract(atan(d.z, d.x) / 6.2831853 + 0.5 + rot), 1.0 - min(v, 0.995)), 0.0).rgb; float l = max(c.r, max(c.g, c.b)); return c * (1.0 + 5.0 * pow(l, 9.0)); }
         void main(){ vec3 d = normalize(vD); vec3 u = normalize(vec3(d.x, max(d.y, 0.004), d.z));
           vec3 a = s(tA, u, rotA) * gain.x * tintA, b = s(tB, u, rotB) * gain.y * tintB; vec3 c = mix(a, b, mixK), hz = mix(hazeA, hazeB, mixK);
-          c = mix(c, hz, exp(-max(d.y, 0.0) * 16.0) * 0.8);
+          c = mix(c, hz, exp(-max(d.y, 0.0) * 16.0) * mix(0.7, 0.95, mixK));
           c = mix(c, mix(hz, ground, 0.75 * envPass), smoothstep(0.0, -0.06, d.y));
           gl_FragColor = vec4(c, 1.0); }`,
     });
