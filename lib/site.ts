@@ -21,8 +21,16 @@ export const PROJECT = {
   tagline: 'Own a piece of the golden land.',
 };
 
-/** Decoded from plus code 4CQ6+CR (Sonnavadi, Karnataka 563131). */
-export const SITE = { lat: 13.13356, lng: 78.41181 };
+/** Decoded from Google plus code 7J5W4CQ6+CR (short form 4CQ6+CR, Sonnavadi, Karnataka 563131). */
+export const SITE = { lat: 13.138563, lng: 78.412063 };
+
+/** Google Maps: the plus code + locality is Google's own pin for the site. */
+const GQ = encodeURIComponent('4CQ6+CR Sonnavadi, Karnataka 563131');
+export const MAPS = {
+  open: `https://www.google.com/maps/search/?api=1&query=${GQ}`,
+  directions: `https://www.google.com/maps/dir/?api=1&destination=${GQ}`,
+  embed: `https://maps.google.com/maps?q=${GQ}&z=16&t=k&output=embed`,
+};
 
 export const IMG = {
   hero: '/img/villa-d.jpg',

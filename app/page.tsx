@@ -11,7 +11,7 @@ import Residences from '@/components/Residences';
 import LayoutPlan from '@/components/LayoutPlan';
 import EnquiryForm from '@/components/EnquiryForm';
 import { Statement, Numbers, Nearby, Specs } from '@/components/Sections';
-import { PROJECT } from '@/lib/site';
+import { PROJECT, MAPS } from '@/lib/site';
 
 export default function Home() {
   return (
@@ -67,6 +67,23 @@ export default function Home() {
                 </dd>
               </div>
             </dl>
+          </div>
+          <div className="contact__map" data-reveal>
+            <iframe
+              title="MR Golden City on Google Maps"
+              src={MAPS.embed}
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              allowFullScreen
+            />
+            <div className="contact__map-actions">
+              <a className="btn btn--gold" href={MAPS.directions} target="_blank" rel="noopener noreferrer">
+                Get directions <span aria-hidden="true">→</span>
+              </a>
+              <a className="btn btn--glass" href={MAPS.open} target="_blank" rel="noopener noreferrer">
+                Open in Google Maps
+              </a>
+            </div>
           </div>
           <div className="glass-card contact__form" data-reveal>
             <EnquiryForm />
