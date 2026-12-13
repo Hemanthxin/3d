@@ -1815,7 +1815,9 @@ html.is-ready .hero__search {
 .build[data-ch='4'] .build__rail li[data-i='4'],
 .build[data-ch='5'] .build__rail li[data-i='5'],
 .build[data-ch='6'] .build__rail li[data-i='6'],
-.build[data-ch='7'] .build__rail li[data-i='7'] {
+.build[data-ch='7'] .build__rail li[data-i='7'],
+.build[data-ch='8'] .build__rail li[data-i='8'],
+.build[data-ch='9'] .build__rail li[data-i='9'] {
   color: var(--ivory);
 }
 .build__rail {
@@ -2676,7 +2678,9 @@ html.menu-open { overflow: hidden; }
 .build__rail { background: rgba(10, 26, 22, 0.3); border-color: rgba(253, 250, 243, 0.16); box-shadow: none; }
 .build__rail li { color: rgba(253, 250, 243, 0.62); }
 .build[data-ch='0'] .build__rail li[data-i='0'], .build[data-ch='1'] .build__rail li[data-i='1'], .build[data-ch='2'] .build__rail li[data-i='2'], .build[data-ch='3'] .build__rail li[data-i='3'],
-.build[data-ch='4'] .build__rail li[data-i='4'], .build[data-ch='5'] .build__rail li[data-i='5'], .build[data-ch='6'] .build__rail li[data-i='6'], .build[data-ch='7'] .build__rail li[data-i='7'] { color: #fff; }
+.build[data-ch='4'] .build__rail li[data-i='4'], .build[data-ch='5'] .build__rail li[data-i='5'], .build[data-ch='6'] .build__rail li[data-i='6'], .build[data-ch='7'] .build__rail li[data-i='7'],
+.build[data-ch='8'] .build__rail li[data-i='8'],
+.build[data-ch='9'] .build__rail li[data-i='9'] { color: #fff; }
 .build .build__head .eyebrow { text-shadow: 0 1px 14px rgba(10, 26, 22, 0.75), 0 0 2px rgba(10, 26, 22, 0.5); }
 
 /* ── Home story: land → construction → inside ───────────────────────────── */
@@ -2690,25 +2694,6 @@ html.menu-open { overflow: hidden; }
 .build:not([data-ch='0']) .build__brand { opacity: 0; transform: translateY(-72%); }
 .build[data-ch='0'] .story__stage { opacity: 0; }
 
-.inside { position: relative; height: 700vh; background: #14110d; }
-.inside__sticky { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
-.inside__stage { position: absolute; inset: 0; }
-.inside__layer { position: absolute; inset: 0; background-size: cover; background-position: center; will-change: transform, opacity; transform-origin: 50% 50%; }
-.inside__shade { position: absolute; inset: 0; pointer-events: none; z-index: 20;
-  background: radial-gradient(ellipse 70% 70% at 0% 100%, rgba(12, 9, 6, 0.78), transparent 70%), linear-gradient(180deg, rgba(12, 9, 6, 0.35), transparent 24%); }
-.inside__eyebrow { position: absolute; z-index: 25; top: clamp(84px, 12vh, 120px); left: clamp(20px, 4.2vw, 72px); color: #fdfaf3; }
-.inside__copy { position: absolute; z-index: 25; left: clamp(20px, 4.2vw, 72px); bottom: clamp(60px, 11vh, 120px); max-width: 720px; color: #fdfaf3; pointer-events: none; }
-.inside__copy h2 { margin: 0 0 12px; font-family: var(--font-serif), serif; font-weight: 400; font-size: clamp(40px, 6.4vw, 108px); line-height: 0.98; letter-spacing: -0.02em; text-shadow: 0 3px 40px rgba(0, 0, 0, 0.4); }
-.inside__copy h2 span { display: inline-block; opacity: 0; filter: blur(14px); transform: translateY(0.4em); transition: opacity 0.8s ease, filter 0.8s ease, transform 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
-.inside__copy p { margin: 0; font-size: clamp(14px, 1.2vw, 18px); color: rgba(253, 250, 243, 0.9); opacity: 0; transition: opacity 0.8s 0.3s ease; }
-.inside__copy.is-active h2 span { opacity: 1; filter: none; transform: none; }
-.inside__copy.is-active p { opacity: 1; }
-.inside__meter { position: absolute; z-index: 25; right: clamp(20px, 4.2vw, 72px); bottom: clamp(60px, 11vh, 120px); display: grid; gap: 10px; justify-items: end; color: #fdfaf3; font-size: 12px; letter-spacing: 0.26em; font-variant-numeric: tabular-nums; }
-.inside__meter i { display: block; width: clamp(120px, 16vw, 240px); height: 1px; background: rgba(253, 250, 243, 0.3); }
-.inside__meter b { display: block; height: 100%; background: #f6c79f; transform-origin: left; transform: scaleX(0); }
-.inside__note { position: absolute; z-index: 25; left: 50%; bottom: 18px; transform: translateX(-50%); margin: 0; font-size: 11px; color: rgba(253, 250, 243, 0.65); white-space: nowrap; }
-@media (max-width: 760px) { .inside__meter { bottom: 28px; } .inside__note { display: none; } }
-@media (prefers-reduced-motion: reduce) { .inside__copy h2 span { transition: opacity 0.2s; filter: none; transform: none; } }
 
 /* Google Maps embed in the contact section */
 .contact__map { grid-column: 1 / -1; order: 3; position: relative; z-index: 2; display: grid; gap: 16px; }

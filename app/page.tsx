@@ -5,7 +5,6 @@ import MobileBar from '@/components/MobileBar';
 import Cursor from '@/components/Cursor';
 import Reveal from '@/components/Reveal';
 import SiteBuild from '@/components/SiteBuild';
-import InsideHome from '@/components/InsideHome';
 import Amenities from '@/components/Amenities';
 import Residences from '@/components/Residences';
 import LayoutPlan from '@/components/LayoutPlan';
@@ -26,7 +25,6 @@ export default function Home() {
 
       <main>
         <SiteBuild />
-        <InsideHome />
         <Nearby />
         <Statement />
         <Numbers />

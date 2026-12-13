@@ -18,7 +18,9 @@ const CHAPTERS = [
   { at: 0.5, n: '05', title: 'Structure\n& Form', body: 'Columns, slabs and walls rise floor by floor across the community.' },
   { at: 0.68, n: '06', title: 'Finish &\nGreenery', body: 'Roofs, windows, avenue trees, a park and street lights complete the picture.' },
   { at: 0.8, n: '07', title: 'Inside a\nHome', body: 'A G+1 villa broken down: foundation, ground floor, first floor and roof.' },
-  { at: 0.92, n: '08', title: 'Welcome\nHome', body: 'Golden hour at MR Golden City. Gates open, lights coming on, your family home.' },
+  { at: 0.9, n: '08', title: 'Welcome\nHome', body: 'Golden hour at MR Golden City. Gates open, lights coming on, your family home.' },
+  { at: 0.925, n: '09', title: 'Step\nInside', body: 'Through the front door of a finished MR Golden City home, a bright hall opens into the living space.' },
+  { at: 0.97, n: '10', title: 'Your\nLiving Room', body: 'Evening light, warm lamps and room to live: this is the view from your own sofa.' },
 ];
 
 export default function SiteBuild() {
@@ -142,7 +144,7 @@ export default function SiteBuild() {
         <div ref={texts} className="story__stages build__stages">
           {CHAPTERS.map((c) => (
             <article key={c.n} className="story__stage" data-ch={c.n}>
-              <span className="story__n">{c.n} / 08</span>
+              <span className="story__n">{c.n} / {String(CHAPTERS.length).padStart(2, '0')}</span>
               <h2 className="story__title">
                 {c.title.split('\n').map((l) => (
                   <span key={l} className="line">

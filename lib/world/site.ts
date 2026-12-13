@@ -285,10 +285,18 @@ export function createSiteWorld(host: HTMLElement, o: { lat: number; lng: number
 
   /* camera path */
   const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z), h = V(hero.x, 0, hero.z);
+  /** show-home local metres (lx across, lz front-to-back) → world, honouring the plot's facing */
+  const Lw = (lx: number, y: number, lz: number) => V(hero.cx + hero.f * lx, y, hero.cz + hero.f * lz);
   const keys = [
     { t: 0, p: V(-30, 640, 190), l: V(0, 0, 0) }, { t: 0.1, p: V(-150, 300, 250), l: V(0, 0, 0) }, { t: 0.22, p: V(-236, 92, 112), l: V(-52, 0, 0) }, { t: 0.33, p: V(-186, 26, 42), l: V(-70, 2, -2) },
     { t: 0.45, p: V(-104, 24, 46), l: V(-48, 2, 6) }, { t: 0.58, p: V(-66, 19, -32), l: V(-22, 4, 12) }, { t: 0.7, p: V(26, 30, -42), l: V(-18, 3, 10) }, { t: 0.79, p: V(h.x + 34, 17, -26), l: h.clone().setY(5) },
-    { t: 0.845, p: V(h.x + 16, 37, h.z - 41), l: h.clone().setY(12.4) }, { t: 0.885, p: V(h.x - 14, 36, h.z - 42), l: h.clone().setY(12.4) }, { t: 0.94, p: V(-196, 17, 1.5), l: V(-100, 6.5, 0) }, { t: 1, p: V(-151, 5.2, -4.5), l: V(-112, 7.2, 0.6) },
+    { t: 0.845, p: V(h.x + 16, 37, h.z - 41), l: h.clone().setY(12.4) }, { t: 0.885, p: V(h.x - 14, 36, h.z - 42), l: h.clone().setY(12.4) },
+    // finale: fly through the porch door into the furnished show home, warm lights on at dusk
+    { t: 0.915, p: Lw(-2.4, 2.3, hero.fr + 11), l: Lw(-2.4, 1.9, hero.fr - 3) },
+    { t: 0.94, p: Lw(-2.4, 2.1, hero.fr - 2.4), l: Lw(-2.4, 1.9, hero.fr - 5.2) },
+    { t: 0.962, p: Lw(-0.9, 2.1, hero.fr - 4.6), l: Lw(3.2, 1.6, hero.fr - 3.4) },
+    { t: 0.982, p: Lw(0.5, 2.0, hero.fr - 5.6), l: Lw(2.6, 1.4, hero.fr - 1.5) },
+    { t: 1, p: Lw(2.0, 2.35, hero.fr - 7.6), l: Lw(2.3, 1.55, hero.fr + 6) },
   ];
   const pc = new THREE.CatmullRomCurve3(keys.map((k) => k.p), false, 'centripetal'), lc = new THREE.CatmullRomCurve3(keys.map((k) => k.l), false, 'centripetal');
   // monotone cubic timing: the camera never jerks when one chapter hands over to the next
@@ -332,7 +340,7 @@ export function createSiteWorld(host: HTMLElement, o: { lat: number; lng: number
     }
     const u = toU(P); pc.getPoint(u, camera.position); lc.getPoint(u, look);
     const d = camera.position.distanceTo(look), sw = d * 0.02; camera.position.x += mx * sw * 2 + Math.sin(time * 0.16) * sw * 0.35; camera.position.y += -my * sw * 1.2 + Math.sin(time * 0.21) * sw * 0.15; camera.position.z += Math.cos(time * 0.13) * sw * 0.3;
-    camera.fov = fovB - 4 * explode; camera.near = clamp(d * 0.02, 0.4, 6); camera.updateProjectionMatrix(); camera.lookAt(look); camera.updateMatrixWorld();
+    camera.fov = fovB - 4 * explode; camera.near = lerp(clamp(d * 0.02, 0.4, 6), 0.12, smooth(0.925, 0.94, P)); camera.updateProjectionMatrix(); camera.lookAt(look); camera.updateMatrixWorld();
 
     // shadows: fit the map to what the camera sees
     const ext = clamp(d * 0.95, 46, 176); tmp.copy(look).lerp(camera.position, 0.18).setY(0); if (ext > 170) tmp.set(0, 0, 0);
@@ -348,7 +356,8 @@ export function createSiteWorld(host: HTMLElement, o: { lat: number; lng: number
       a.forEach((q, i) => { const s = q.v ? ((time * q.v + q.o) / q.len) % 2 : 0.5, f = s < 1; T.position.set(q.x0 + (f ? s : 2 - s) * q.len, q.y, q.z + (f || !q.v ? 0 : 0.35)); T.rotation.set(0, q.v ? (f ? Math.PI / 2 : -Math.PI / 2) : q.ry, 0); T.scale.setScalar(q.k * w); T.updateMatrix(); m.setMatrixAt(i, T.matrix); }); m.instanceMatrix.needsUpdate = true;
     });
     { const a = time * 0.05, R = lerp(150, 120, dusk), cx = Math.cos(a) * R - 20, cz = Math.sin(a) * R * 0.8; bo.forEach((b, i) => { T.position.set(cx + b[0] * 34 + Math.sin(time * 0.5 + i) * 2, 46 + b[1] * 12 + Math.sin(time * 0.7 + i * 2) * 1.2, cz + b[2] * 26); T.rotation.set(0, Math.atan2(-Math.sin(a), Math.cos(a) * 0.8), 0); T.scale.setScalar(0.85); T.updateMatrix(); birds.setMatrixAt(i, T.matrix); }); birds.instanceMatrix.needsUpdate = true; }
-    room.forEach((p, i) => { p.position.set(hero.x - 1, [2.9, 6.1][i] + (i + 1) * explode * LIFT, hero.z); p.intensity = explode * 26; });
+    const inside = smooth(0.925, 0.945, P);
+    room.forEach((p, i) => { p.position.set(hero.x - 1, [2.9, 6.1][i] + (i + 1) * explode * LIFT, hero.z); p.intensity = explode * 26 + inside * 70; });
     // plant: roller compacts the main road, tippers haul through the foundation phase
     const rw = smooth(0.215, 0.23, P) * (1 - smooth(0.4, 0.42, P)); roller.visible = rw > 0.01; if (roller.visible) { roller.scale.setScalar(rw); { const t = clamp((P - PH.roads[0]) / ((PH.roads[1] - PH.roads[0]) * 0.4)), k = t * t * (3 - 2 * t); roller.position.set(Math.max(X0 - 30, lerp(X0 - 10, X1 - 12, k) - 7 + Math.sin(time * 0.5) * 4), 0.14, 2.8); } roller.rotation.y = Math.PI / 2; }
     const tw = smooth(0.25, 0.28, P) * (1 - smooth(0.66, 0.68, P)); tippers.forEach((t, i) => { t.visible = tw > 0.01; const q = (time * 0.022 + i * 0.5) % 1; t.scale.setScalar(tw * Math.max(0.001, Math.min(1, Math.min(q, 1 - q) * 30))); t.position.set(lerp(X0 - 120, X1 - 14, i ? 1 - q : q), 0.14, i ? -2.9 : 3.1); t.rotation.y = i ? -Math.PI / 2 : Math.PI / 2; for (let j = 0; j < ND; j++) { const g = (time * 0.45 + j / ND) % 1, dir = i ? 1 : -1; m4.compose(tmp.set(t.position.x + dir * (3.2 + g * 11), 0.5 + g * 1.5, t.position.z + Math.sin(j * 5) * 0.9), camera.quaternion, tmpS.setScalar(t.visible ? (0.8 + g * 3.8) * Math.sin(Math.PI * Math.min(1, g * 1.02)) * t.scale.x : 0)); dust.setMatrixAt(i * ND + j, m4); } }); dust.visible = tw > 0.01; dust.instanceMatrix.needsUpdate = true;

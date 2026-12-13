@@ -43,7 +43,7 @@ export function buildLayout() {
   const P = Object.fromEntries(KEYS.map((k) => [k, [] as Item[]])) as Record<Key, Item[]>;
   const lines: { w: number; p: number[] }[] = [];
   const furn: Furn[] = [];
-  let hero = { x: 0, z: 0, found: false };
+  let hero = { x: 0, z: 0, found: false, f: 1, cx: 0, cz: 0, b: 0, fr: 0 };
   const pick = <T,>(a: T[]) => a[Math.floor(r() * a.length)];
   const raw = (k: Key, x: number, y: number, z: number, sx: number, sy: number, sz: number, phase: Phase, wave: number, mode: Mode, o: Partial<Item> = {}) =>
     P[k].push({ x, y, z, sx, sy, sz, ry: 0, phase, wave: clamp(wave), mode, ...o });
@@ -372,7 +372,7 @@ export function buildLayout() {
           const cx = x + w / 2, cz = z0 + depth / 2, wave = waveOf(cx, cz), x2 = x + w, z2 = z0 + depth;
           lines.push({ w: wave, p: [x, 0.3, z0, x2, 0.3, z0, x2, 0.3, z0, x2, 0.3, z2, x2, 0.3, z2, x, 0.3, z2, x, 0.3, z2, x, 0.3, z0] });
           for (const a of [x, x2]) raw('trim', a, 0, z0, 0.16, 0.45, 0.16, 'survey', wave, 'grow', { color: '#f4f0e6' });
-          if (isHero) { hero = { x: cx, z: cz - f * 1.4, found: true }; showHome(cx, cz, w, depth, f, wave); }
+          if (isHero) { hero = { x: cx, z: cz - f * 1.4, found: true, f, cx, cz, b: -depth / 2 + 0.7, fr: -depth / 2 + 0.7 + 9.8 }; showHome(cx, cz, w, depth, f, wave); }
           else if (r() < 0.9) villa(cx, cz, w, depth, f, wave);
           else {
             for (let k = 0; k < 26; k++) tuft(x + r() * w, z0 + r() * depth, 0.9, wave);

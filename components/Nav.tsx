@@ -6,7 +6,6 @@ import { motion } from '@/lib/motion';
 
 const LINKS = [
   { href: '#home', label: 'The Land' },
-  { href: '#inside', label: 'Inside' },
   { href: '#location', label: 'Location' },
   { href: '#residences', label: 'Plots' },
   { href: '#plans', label: 'Layout' },
