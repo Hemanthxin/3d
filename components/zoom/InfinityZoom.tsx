@@ -352,7 +352,7 @@ export default function InfinityZoom() {
       {failed && (
         <div className="zoom__fail" role="alert">
           <p>This experience needs WebGL 2 and access to the image host.</p>
-          <a href="/classic">Open the classic site</a>
+          <a href="/">Open the classic site</a>
         </div>
       )}
 
@@ -377,8 +377,8 @@ export default function InfinityZoom() {
           <span>GOLDEN CITY</span>
         </div>
         <nav className="zoom__nav-r">
-          <a href="/classic#residences">Plots &amp; Layout</a>
-          <a href="/classic">View Full Site</a>
+          <a href="/">Plots &amp; Layout</a>
+          <a href="/">View Full Site</a>
         </nav>
       </header>
 

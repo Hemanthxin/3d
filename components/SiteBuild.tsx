@@ -112,7 +112,8 @@ export default function SiteBuild() {
   }, []);
 
   return (
-    <section id="journey" ref={section} className="build" data-tone="light">
+    <section id="home" ref={section} className="build" data-tone="light">
+      <span id="journey" aria-hidden="true" />
       <div className="build__sticky">
         <div ref={wrap} className="build__canvas" aria-hidden="true" />
         <div className="build__shade" />
@@ -121,6 +122,13 @@ export default function SiteBuild() {
           <p className="eyebrow">
             <i /> On the real site · Kadripura, Sonnavadi
           </p>
+        </div>
+
+        <div className="build__brand" aria-hidden="false">
+          <h1>
+            MR <em>Golden</em> City
+          </h1>
+          <p>Gated residential plots · Mulbagal. Scroll to watch the land become home.</p>
         </div>
 
         <div ref={labels} className="build__labels" aria-hidden="true">
